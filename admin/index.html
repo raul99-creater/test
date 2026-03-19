@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>귤귤 | 어드민</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <div id="statusBar" class="status-bar">어드민 인증을 확인하는 중입니다.</div>
+
+        <section id="adminAuthSection" class="stack">
+          <div class="auth-shell">
+            <div>
+              <span class="eyebrow">ADMIN ACCESS</span>
+              <h1 class="hero-title" style="font-size:clamp(28px,3.8vw,48px)">전체 어드민 / 강의별 어드민<br>2단 권한 구조</h1>
+              <p class="hero-copy">전체 어드민은 모든 강의를 생성·관리하고, 강의별 어드민은 배정된 강의만 수정합니다. 권한 제어는 Supabase RLS 기준으로 동작합니다.</p>
+              <div class="notice-box" style="margin-top:14px">처음 시작할 때는 이 페이지에서 관리자 계정을 하나 만든 뒤, Supabase SQL에서 <code>bootstrap_super_admin('이메일')</code> 을 한 번 실행해 첫 전체 어드민 권한을 부여하세요.</div>
+            </div>
+            <div class="stack">
+              <div class="auth-card">
+                <div class="row" style="justify-content:space-between"><span class="pill orange" id="modeBadge">모드 확인 중</span><a class="btn btn-secondary small" href="../dashboard.html">수강생 페이지</a></div>
+                <h3 style="margin:14px 0 8px;font-size:20px">어드민 로그인</h3>
+                <form id="adminLoginForm" class="stack">
+                  <div class="field"><label>이메일</label><input id="adminEmail" class="input" type="email" placeholder="admin@example.com" /></div>
+                  <div class="field"><label>비밀번호</label><input id="adminPassword" class="input" type="password" placeholder="8자 이상" /></div>
+                  <button class="btn btn-primary" type="submit">로그인</button>
+                </form>
+              </div>
+              <div class="auth-card">
+                <h3 style="margin:0 0 8px;font-size:18px">첫 관리자 계정 생성</h3>
+                <form id="bootstrapForm" class="stack">
+                  <div class="field"><label>이름</label><input id="bootstrapName" class="input" placeholder="홍길동" /></div>
+                  <div class="field"><label>이메일</label><input id="bootstrapEmail" class="input" type="email" placeholder="admin@example.com" /></div>
+                  <div class="field"><label>비밀번호</label><input id="bootstrapPassword" class="input" type="password" placeholder="8자 이상" /></div>
+                  <button class="btn btn-secondary" type="submit">계정 만들기</button>
+                </form>
+                <div class="row" style="margin-top:10px"><button class="btn btn-ghost small" type="button" data-action="reset-demo">데모 데이터 초기화</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="adminAppSection" class="hidden stack">
+          <div id="scopeBox"></div>
+          <div class="stat-grid">
+            <div class="stats-card"><div class="k">COURSES</div><div class="v" id="statCourses">0</div></div>
+            <div class="stats-card"><div class="k">SCHEDULE</div><div class="v" id="statSchedule">0</div></div>
+            <div class="stats-card"><div class="k">EVENTS</div><div class="v" id="statEvents">0</div></div>
+            <div class="stats-card"><div class="k">ASSIGNMENTS</div><div class="v" id="statAssignments">0</div></div>
+          </div>
+          <div class="stats-card" style="max-width:280px"><div class="k">TOKENS</div><div class="v" id="statTokens">0</div></div>
+
+          <div class="grid-2">
+            <div class="card" id="courseCreateCard">
+              <div class="card-header"><h3>강의 생성</h3><span class="pill orange">기본 정보</span></div>
+              <form id="courseForm" class="stack">
+                <div class="field"><label>강의명</label><input id="courseTitle" class="input" placeholder="예: 쇼핑쇼츠 마스터반" required /></div>
+                <div class="field"><label>서브 타이틀</label><input id="courseSubtitle" class="input" placeholder="강의 한 줄 설명" /></div>
+                <div class="field"><label>설명</label><textarea id="courseDescription" class="textarea" placeholder="수강생 페이지에 노출될 설명"></textarea></div>
+                <div class="field"><label>포인트 컬러</label><input id="courseColor" class="input" type="color" value="#ff9d4d" /></div>
+                <button class="btn btn-primary" type="submit">강의 생성</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>회원가입 토큰 생성</h3><span class="pill orange">강의별 링크</span></div>
+              <form id="tokenForm" class="stack">
+                <div class="field"><label>강의 선택</label><select id="courseSelectToken" class="select"></select></div>
+                <div class="field"><label>토큰 이름</label><input id="tokenName" class="input" placeholder="예: 쇼핑쇼츠 3기 초대" /></div>
+                <div class="field"><label>토큰값(비워두면 직접 생성)</label><input id="tokenValue" class="input" placeholder="예: SHOPPING-3-2026" /></div>
+                <div class="field"><label>안내 문구</label><textarea id="tokenMessage" class="textarea" placeholder="회원가입 화면에 보일 문구"></textarea></div>
+                <div class="grid-2">
+                  <div class="field"><label>만료 시각</label><input id="tokenExpires" class="input" type="datetime-local" /></div>
+                  <div class="field"><label>최대 사용 수</label><input id="tokenMaxUses" class="input" type="number" placeholder="비워두면 제한 없음" /></div>
+                </div>
+                <button class="btn btn-primary" type="submit">토큰 만들기</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3>강의 일정 등록</h3><span class="pill orange">라이브/오프라인</span></div>
+              <form id="scheduleForm" class="stack">
+                <div class="field"><label>강의 선택</label><select id="courseSelectSchedule" class="select"></select></div>
+                <div class="field"><label>주차</label><input id="scheduleWeek" class="input" type="number" min="1" value="1" /></div>
+                <div class="field"><label>일정 제목</label><input id="scheduleTitle" class="input" placeholder="예: 2주차 실시간 피드백" required /></div>
+                <div class="grid-2"><div class="field"><label>시작</label><input id="scheduleStart" class="input" type="datetime-local" required /></div><div class="field"><label>종료</label><input id="scheduleEnd" class="input" type="datetime-local" required /></div></div>
+                <div class="field"><label>장소/링크</label><input id="scheduleLocation" class="input" placeholder="줌 링크 또는 장소" /></div>
+                <div class="field"><label>설명</label><textarea id="scheduleDescription" class="textarea"></textarea></div>
+                <button class="btn btn-secondary" type="submit">일정 등록</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>모집 행사 등록</h3><span class="pill orange">모집중/마감/예정</span></div>
+              <form id="eventForm" class="stack">
+                <div class="field"><label>강의 선택</label><select id="courseSelectEvent" class="select"></select></div>
+                <div class="field"><label>행사 제목</label><input id="eventTitle" class="input" placeholder="예: 촬영회 추가 모집" required /></div>
+                <div class="field"><label>분류</label><select id="eventCategory" class="select"><option value="recruitment">recruitment</option><option value="scheduled">scheduled</option><option value="notice">notice</option></select></div>
+                <div class="grid-2"><div class="field"><label>모집 시작</label><input id="eventOpen" class="input" type="datetime-local" /></div><div class="field"><label>모집 마감</label><input id="eventClose" class="input" type="datetime-local" /></div></div>
+                <div class="grid-2"><div class="field"><label>행사 시작</label><input id="eventStart" class="input" type="datetime-local" /></div><div class="field"><label>행사 종료</label><input id="eventEnd" class="input" type="datetime-local" /></div></div>
+                <div class="field"><label>장소/링크</label><input id="eventLocation" class="input" /></div>
+                <div class="field"><label>신청 링크</label><input id="eventApplyUrl" class="input" placeholder="외부 폼 또는 내부 링크" /></div>
+                <div class="field"><label>설명</label><textarea id="eventDescription" class="textarea"></textarea></div>
+                <button class="btn btn-secondary" type="submit">행사 등록</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>주차별 과제 등록</h3><span class="pill orange">n주차 보드</span></div>
+              <form id="assignmentForm" class="stack">
+                <div class="field"><label>강의 선택</label><select id="courseSelectAssignment" class="select"></select></div>
+                <div class="field"><label>주차</label><input id="assignmentWeek" class="input" type="number" min="1" value="1" /></div>
+                <div class="field"><label>과제 제목</label><input id="assignmentTitle" class="input" placeholder="예: 2주차 리서치 시트 제출" required /></div>
+                <div class="field"><label>마감 시각</label><input id="assignmentDue" class="input" type="datetime-local" /></div>
+                <div class="field"><label>자료 링크</label><input id="assignmentMaterialUrl" class="input" placeholder="노션/구글드라이브 링크" /></div>
+                <div class="field"><label>설명</label><textarea id="assignmentDescription" class="textarea"></textarea></div>
+                <label class="row"><input id="assignmentRequired" type="checkbox" checked /> 필수 과제</label>
+                <button class="btn btn-secondary" type="submit">과제 등록</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>강의 목록</h3><span class="pill orange">Courses</span></div>
+              <div class="table-wrap"><table><thead><tr><th>강의</th><th>slug</th><th>서브타이틀</th><th>관리</th></tr></thead><tbody id="courseTable"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>토큰 링크</h3><span class="pill orange">Signup</span></div>
+              <div id="tokenLinks" class="stack"></div>
+            </div>
+          </div>
+
+          <div class="card"><div class="card-header"><h3>강의 일정 목록</h3></div><div class="table-wrap"><table><thead><tr><th>강의</th><th>주차</th><th>제목</th><th>시작</th><th>관리</th></tr></thead><tbody id="scheduleTable"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>행사 목록</h3></div><div class="table-wrap"><table><thead><tr><th>강의</th><th>행사</th><th>분류</th><th>모집 시작</th><th>모집 마감</th><th>관리</th></tr></thead><tbody id="eventTable"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>과제 목록</h3></div><div class="table-wrap"><table><thead><tr><th>강의</th><th>주차</th><th>과제</th><th>마감</th><th>관리</th></tr></thead><tbody id="assignmentTable"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><h3>회원가입 토큰 목록</h3></div><div class="table-wrap"><table><thead><tr><th>강의</th><th>이름</th><th>토큰</th><th>만료</th><th>관리</th></tr></thead><tbody id="tokenTable"></tbody></table></div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+  <script type="module" src="../assets/js/pages/admin-page.js"></script>
+</body>
+</html>
